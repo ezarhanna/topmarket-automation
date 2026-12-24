@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.idea/
+allure-results/
+allure-report/
+.pytest_cache/
+data/local_secrets.py
+*.png
