@@ -160,7 +160,6 @@ class CartPage(BasePage):
     def get_current_sort(self):
         return self.get_text(self.SORT_DROPDOWN)
 
-
     def set_price_field(self, locator, value):
         old_first_product = self.driver.find_element(*self.PRODUCT_NAMES)
         el = self.wait.until(EC.element_to_be_clickable(locator))
@@ -168,12 +167,17 @@ class CartPage(BasePage):
         el.send_keys(Keys.CONTROL, "a")
         el.send_keys(Keys.BACKSPACE)
         el.send_keys(str(value))
-        el.send_keys(Keys.ENTER)  # apply this field
-        self.wait.until(EC.staleness_of(old_first_product))  # wait for the reload
+        el.send_keys(Keys.ENTER)
+        try:
+            self.wait.until(EC.staleness_of(old_first_product))
+        except TimeoutException:
+            pass
 
     def choose_price_range(self, min_price, max_price):
         self.set_price_field(self.MIN_PRICE, min_price)
-        self.set_price_field(self.MAX_PRICE, max_price)  # found again after the reload
+        self.set_price_field(self.MAX_PRICE, max_price)
+        self.wait.until(lambda d: self.get_prices() and
+                                  all(min_price <= p <= max_price for p in self.get_prices()))
 
     def add_to_comparison(self):
         self.click(self.COMPARE_BTN)
